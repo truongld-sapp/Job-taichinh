@@ -383,7 +383,8 @@ html.anim.go .cue{animation:cueIn .6s ease 1.2s both}
 .ef label,.eout label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--navy);min-width:0}.ef .wide{grid-column:1/-1}
 .ef input,.ef select,.eout input,.eout textarea{width:100%;font:inherit;font-size:14px;font-weight:500;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
 .ef input:focus,.ef select:focus,.eout textarea:focus{outline:none;border-color:var(--navy)}
-.eout{display:grid;gap:10px}.eout textarea{line-height:1.55;resize:vertical;min-height:260px;font-size:13.5px}.eout input[readonly]{background:var(--bg)}
+.goals{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px 12px;min-width:0}.goals legend{font-size:12.5px;font-weight:700;color:var(--navy);padding:0 6px}.gks{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.gk{display:flex!important;align-items:flex-start;gap:8px!important;font-weight:500!important;font-size:13.5px!important;color:var(--ink)!important;cursor:pointer;line-height:1.35}.gk input{width:auto!important;margin-top:2px;flex:0 0 auto}@media(max-width:700px){.gks{grid-template-columns:1fr}}
+.eout{display:grid;gap:10px}.sbj{display:flex;gap:8px;align-items:stretch}.sbj input{flex:1 1 auto}.sbj .cpb{white-space:nowrap;flex:0 0 auto}@media(max-width:560px){.sbj{flex-direction:column}}.eout textarea{line-height:1.55;resize:vertical;min-height:260px;font-size:13.5px}
 @media(max-width:560px){.ef{grid-template-columns:1fr}}
 .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.open{display:flex}
@@ -1717,18 +1718,23 @@ function jobText(j,k){
 const copyBar=()=>`<div class="cpbar"><button class="cpb" data-cp="tab">⧉ Sao chép tab này</button><button class="cpb ghost" data-cp="all">Sao chép toàn bộ vị trí</button><button class="cpb ghost" data-cp="mail">✉ Tạo email tư vấn</button></div>`;
 
 /* --- Tạo email --- */
-const EF_DEF={tv:'',phone:'',self:'chi',other:'em',name:'',aud:'sv',major:'tcnh',majorTxt:'',year:'3',exp:'1-3',cur:'',goal:'chuyen'};
+const EF_DEF={tv:'',phone:'',self:'chi',other:'em',name:'',aud:'sv',major:'tcnh',majorTxt:'',year:'3',exp:'1-3',cur:'',fmt:'chua',goals:['intern','cv']};
 let EF=Object.assign({},EF_DEF); try{ Object.assign(EF,JSON.parse(LS.get('sapp_staff_prefs')||'{}')); }catch(e){}
 const saveEF=()=>LS.set('sapp_staff_prefs',JSON.stringify(EF));
+const GOALS={
+  sv:[['intern','Tìm thực tập / công việc đầu tiên trong tài chính'],['cv','Nổi bật hơn khi ra trường (CV, hồ sơ)'],['bigcty','Vào Big 4, ngân hàng, chứng khoán, quỹ đầu tư'],['abroad','Làm việc môi trường quốc tế / công ty nước ngoài'],['sau','Học bài bản, hiểu sâu kiến thức chuyên ngành'],['pass','Thi đậu hiệu quả, tối ưu thời gian'],['kxd','Chưa xác định, đang tìm hiểu']],
+  lam:[['chuyen','Chuyển ngành sang tài chính (đang trái ngành)'],['thang','Thăng tiến / nâng tầm chuyên môn trong tài chính'],['qte','Làm việc môi trường quốc tế / đa quốc gia'],['chu','Quản lý / chủ doanh nghiệp: hiểu tài chính để ra quyết định'],['dautu','Đầu tư, quản lý tài sản cá nhân bài bản'],['bao','Giữ vị thế nghề nghiệp dài hạn (AI, tái cơ cấu, 35+)'],['balance','Vừa đi làm vừa học, cân bằng thời gian'],['net','Mở rộng mạng lưới chuyên gia'],['kxd','Chưa xác định, đang tìm hiểu']]
+};
 const OPT={
   self:[['chi','Chị'],['anh','Anh'],['em','Em'],['ten','Xưng tên của tôi']],
   other:[['em','Em'],['chi','Chị'],['anh','Anh'],['ten','Gọi tên học viên']],
   aud:[['sv','Sinh viên'],['lam','Người đã đi làm']],
   major:[['tcnh','Tài chính – Ngân hàng'],['ketoan','Kế toán – Kiểm toán'],['kinhte','Kinh tế – Quản trị kinh doanh'],['mkt','Marketing – Kinh doanh – Bán hàng'],['it','Công nghệ thông tin – Dữ liệu'],['luat','Luật – Pháp chế'],['kt','Kỹ thuật – Sản xuất'],['khac','Lĩnh vực khác (nhập tay)']],
-  year:[['12','Năm 1–2'],['3','Năm 3'],['4','Năm cuối / sắp tốt nghiệp'],['tn','Mới tốt nghiệp']],
+  year:[['1','Năm 1'],['2','Năm 2'],['3','Năm 3'],['4','Năm cuối'],['tn','Mới tốt nghiệp']],
   exp:[['0','Dưới 1 năm'],['1-3','1–3 năm'],['3-5','3–5 năm'],['5+','Trên 5 năm']],
-  goal:[['chuyen','Chuyển hướng sang tài chính'],['thang','Thăng tiến trong lĩnh vực hiện tại'],['qte','Làm việc môi trường quốc tế'],['kxd','Chưa xác định']]
+  fmt:[['chua','Chưa chọn (để tư vấn)'],['offline','Offline tại cơ sở'],['zoom','Zoom live'],['video','Video record (tự học LMS)']]
 };
+function fixGoals(){ const ok=new Set(GOALS[EF.aud].map(x=>x[0])); EF.goals=(EF.goals||[]).filter(g=>ok.has(g)); if(!EF.goals.length) EF.goals=EF.aud==='sv'?['intern','cv']:['chuyen','thang']; }
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const given=n=>{const p=(n||'').trim().split(/\s+/); return p[p.length-1]||'';};
 function emailText(j,f){
@@ -1738,6 +1744,8 @@ function emailText(j,f){
   const O = f.other==='ten' ? (nm||'bạn') : {em:'em',chi:'chị',anh:'anh'}[f.other];
   const OF = f.other==='ten' ? (nm||'bạn') : O+(nm?' '+nm:'');
   const fn = f.major==='khac' ? ((f.majorTxt||'').trim()||'hiện tại') : OPT.major.find(x=>x[0]===f.major)[1];
+  const last=j.up.split('→').pop().trim();
+  const wp3=j.wp.slice(0,3).join(', ');
   const fit={
     tcnh:`kiến thức nền đang có giúp ${O} nắm nhanh các khái niệm cốt lõi; CFA sẽ hệ thống hóa và nâng kiến thức đó lên chuẩn quốc tế.`,
     ketoan:`khả năng đọc hiểu báo cáo tài chính là lợi thế rõ rệt, vì đây là nền tảng của phân tích và định giá doanh nghiệp.`,
@@ -1750,28 +1758,54 @@ function emailText(j,f){
   }[f.major];
   let timing;
   if(sv) timing={
-    '12':`${cap(O)} còn nhiều thời gian để xây nền sớm (tiếng Anh chuyên ngành, kiến thức tài chính) trước khi đủ điều kiện đăng ký thi Level I.`,
-    '3':`${cap(O)} chỉ còn khoảng một năm nữa là đủ điều kiện đăng ký Level I (sinh viên đại học năm cuối đã có thể đăng ký), nên đây là lúc phù hợp để bắt đầu xây nền.`,
-    '4':`${cap(O)} đã có thể đăng ký thi Level I (sinh viên đại học năm cuối đã đủ điều kiện), nên có thể bắt đầu ôn ngay để khi tốt nghiệp đã có lợi thế khi ứng tuyển.`,
-    'tn':`${cap(O)} đã đủ điều kiện đăng ký Level I và có thể tận dụng giai đoạn tìm việc đầu tiên để làm nổi bật hồ sơ của mình.`
+    '1':`${cap(O)} đang học năm 1 nên có thể bắt đầu từ giai đoạn Foundation (Định lượng, Kinh tế, Phân tích báo cáo tài chính) để xây nền sớm; ${S} sẽ cùng ${O} chọn thời điểm đăng ký thi phù hợp.`,
+    '2':`Từ năm 2, ${O} đã có thể đăng ký thi CFA, nên hoàn toàn có thể học và thi sớm để có lợi thế khi tìm thực tập.`,
+    '3':`Ở năm 3, ${O} đã có thể đăng ký thi CFA; đây là thời điểm rất phù hợp để học và thi Level I trước khi xin thực tập hoặc ra trường.`,
+    '4':`Ở năm cuối, ${O} hoàn toàn có thể học và thi CFA để hồ sơ tốt nghiệp có thêm lợi thế khi ứng tuyển.`,
+    'tn':`${cap(O)} có thể đăng ký thi CFA ngay và tận dụng giai đoạn tìm việc đầu tiên để làm nổi bật hồ sơ của mình.`
   }[f.year];
   else timing={
     '0':`${cap(O)} mới bắt đầu đi làm, đây là thời điểm tốt để đặt nền móng chuyên môn từ sớm.`,
     '1-3':`Kinh nghiệm thực tế đang có giúp ${O} dễ gắn kiến thức CFA vào công việc hằng ngày.`,
     '3-5':`Với vài năm kinh nghiệm, ${O} đã có bối cảnh thực tế để học CFA sâu và áp dụng nhanh.`,
-    '5+':`Kinh nghiệm dày dặn là lợi thế lớn ở các cấp độ sau, vì nhiều tình huống trong đề thi rất sát thực tế; nếu công việc liên quan đến quy trình đầu tư, thời gian làm việc còn có thể được tính vào yêu cầu kinh nghiệm của CFA Institute.`
+    '5+':`Kinh nghiệm dày dặn là lợi thế lớn khi học các cấp độ sau, vì nhiều tình huống trong CFA rất sát thực tế công việc.`
   }[f.exp];
   const cur=(f.cur||'').trim();
-  const goal={
-    chuyen:`Nếu mục tiêu của ${O} là chuyển hướng sang tài chính, CFA là minh chứng được công nhận toàn cầu cho nền tảng kiến thức mà nhà tuyển dụng cần.`,
-    thang:`Nếu ${O} muốn thăng tiến trong lĩnh vực hiện tại, CFA bổ sung tư duy phân tích đầu tư và quản trị rủi ro để ${O} đảm nhận vai trò mang tính chiến lược hơn.`,
-    qte:`Nếu ${O} hướng tới môi trường quốc tế, CFA là "ngôn ngữ chuyên môn" chung được công nhận tại nhiều thị trường.`,
-    kxd:''
-  }[f.goal];
-  const last=j.up.split('→').pop().trim();
+  const G={
+    intern:`Tìm thực tập / việc đầu tiên: CFA có 10 chủ đề dùng được ngay khi thực tập (Phân tích báo cáo tài chính, Định giá cổ phiếu, Trái phiếu...), và chứng chỉ ngày càng xuất hiện trong mô tả công việc ở Investment Banking, Equity Research, Asset Management hay Big 4.`,
+    cv:`Nổi bật khi ra trường: CFA là tín hiệu năng lực nhà tuyển dụng nhìn thấy sớm, được công nhận tại hơn 190 quốc gia với hơn 200.000 CFA Charterholder trên toàn cầu.`,
+    bigcty:`Vào Big 4, ngân hàng, chứng khoán, quỹ: SAPP thường xuyên cập nhật bản tin tuyển dụng CFA; với ${j.vi}, ${O} có thể hướng tới những nơi như ${wp3}.`,
+    abroad:`Môi trường quốc tế: CFA là "ngôn ngữ chuyên môn" chung ở hơn 190 quốc gia; giai đoạn Foundation giúp ${O} trau dồi từ vựng chuyên ngành tiếng Anh trước khi vào Level I.`,
+    sau:`Học bài bản, hiểu sâu: CFA nối kiến thức trong trường với thực tế (đọc báo cáo tài chính, định giá, xây danh mục); SAPP dạy theo Case-Based Method với 7 case study mỗi cấp độ.`,
+    pass:`Thi đậu hiệu quả: SAPP có lộ trình cá nhân hóa, Foundation trước Level I, 70 giờ coaching và 4 mock exam mỗi cấp độ; tỉ lệ đậu của học viên SAPP cao hơn mặt bằng chung 15–20% (số liệu SAPP công bố, kết quả mỗi người có thể khác).`,
+    chuyen:`Chuyển ngành sang tài chính: ${O} không cần bắt đầu lại từ số 0; CFA là nền tảng Tài chính – Đầu tư được thị trường công nhận để sang vị trí phân tích, đầu tư hay quản trị rủi ro, và nhiều mô tả công việc ưu tiên ứng viên có CFA hoặc CFA Candidate. Một học viên SAPP trái ngành (Quản trị khách sạn) đã đỗ Level I sau khoảng 700 giờ học trong 9 tháng (chia sẻ cá nhân).`,
+    thang:`Thăng tiến, nâng tầm chuyên môn: CFA bổ sung tư duy phân tích đầu tư và quản trị rủi ro để ${O} đảm nhận vai trò chiến lược hơn, như "${last}". Giảng viên SAPP đều là CFA Charterholder, CFO/CEO hoặc quản lý cấp cao nên nội dung gắn sát thực tế.`,
+    qte:`Môi trường quốc tế: chứng chỉ được công nhận ở hơn 190 quốc gia, Big 4 và các định chế tài chính quốc tế đang tuyển nhân sự có CFA. Học liệu song ngữ và giảng viên diễn giải thuật ngữ bằng tiếng Việt giúp ${O} bớt rào cản ngôn ngữ.`,
+    chu:`Quản lý, chủ doanh nghiệp: CFA cho ${O} khung tư duy để đọc báo cáo tài chính, định giá và kiểm chứng dòng tiền khi ra quyết định; một chủ doanh nghiệp SME là học viên SAPP cũng chia sẻ họ ước gì có nền tảng này sớm hơn.`,
+    dautu:`Đầu tư, quản lý tài sản bài bản: các môn Đầu tư cổ phiếu, Trái phiếu, Phái sinh, Đầu tư thay thế và Quản lý danh mục cho ${O} khung phân tích rõ ràng để ra quyết định thay vì theo cảm tính.`,
+    bao:`Giữ vị thế dài hạn: theo báo cáo quý 1/2026 của Trung tâm Dịch vụ việc làm TP.HCM mà SAPP trích dẫn, rất ít vị trí tuyển dụng nhận ứng viên trên 35 tuổi. Năng lực được công nhận quốc tế và tư duy phân tích mà AI khó thay thế giúp ${O} giảm phụ thuộc vào thâm niên.`,
+    balance:`Vừa đi làm vừa học: SAPP học theo Blended Learning (lớp trực tiếp kết hợp video trên LMS Pro, bận vẫn xem lại được), có bảo lưu và giải đáp thắc mắc trong vòng 4 giờ làm việc.`,
+    net:`Mở rộng mạng lưới: ${O} học cùng cộng đồng người đi làm, tham gia workshop, talkshow với chuyên gia từ Big 4, ngân hàng, quỹ đầu tư; gói Premium còn có thư giới thiệu từ 2–3 CFA Charterholder.`,
+    kxd:`${cap(S)} có thể cùng ${O} tìm hiểu các nhóm ngành trong tài chính và chọn hướng phù hợp trước khi quyết định lộ trình học.`
+  };
+  const gl=(f.goals||[]).filter(g=>G[g]).slice(0,3);
+  const goalBlock=gl.length?`3. Gắn với mục tiêu của ${O}\n${gl.map(g=>'• '+G[g]).join('\n')}`:'';
+  const fmtTxt={
+    offline:`Học trực tiếp tại cơ sở SAPP (TP.HCM hoặc Hà Nội): 144 giờ cùng giảng viên, 45 giờ học online trên LMS Pro, 70 giờ coaching.`,
+    zoom:`Học live qua Zoom song song với lớp tại SAPP: 144 giờ, 45 giờ LMS Pro, 70 giờ coaching, tương tác với giảng viên như học tại lớp.`,
+    video:`Tự học với video bài giảng chuẩn hóa trên LMS: 8 tháng cho mỗi cấp độ, có kênh trao đổi chuyên môn 1-1 và gia hạn LMS miễn phí đến kỳ thi đã đăng ký.`,
+    chua:`SAPP có 3 hình thức học (Offline, Zoom live, Video record) để ${O} chọn theo hoàn cảnh; ${S} sẽ tư vấn hình thức phù hợp nhất.`
+  }[f.fmt]||'';
+  const sapp = sv ? [
+    fmtTxt,
+    `Có Foundation trước Level I, 7 case study và 4 mock exam mỗi cấp độ; các gói 1, 2 hoặc 3 cấp độ để ${O} chọn theo kế hoạch của mình.`
+  ] : [
+    `Lớp trực tiếp tại SAPP (TP.HCM, Hà Nội) 144 giờ, giảng viên đều là CFA Charterholder, CFO/CEO hoặc quản lý cấp cao; kết hợp video trên LMS Pro để vừa đi làm vừa học.`,
+    `Foundation 40 giờ trước Level I (có củng cố tiếng Anh chuyên ngành), học liệu song ngữ; mỗi cấp độ có 7 case study, 4 mock exam, 70 giờ coaching, 40 giờ online revision và bảo lưu khi công việc biến động.`
+  ];
   const intro = f.self==='ten' ? `${S} là tư vấn tuyển sinh chương trình CFA tại SAPP Academy.` : `${cap(S)} là ${tv||'[Tên tư vấn]'}, tư vấn tuyển sinh chương trình CFA tại SAPP Academy.`;
   const ctx = sv ? `khi ${O} đang học ngành ${fn}` : `khi ${O} đang làm việc trong lĩnh vực ${fn}`;
-  const subject=`Cơ hội nghề nghiệp "${j.vi}" và lộ trình CFA dành cho ${OF}`;
+  const subject=`SAPP ACADEMY - Lộ trình hướng đến vị trí ${j.vi} khi sở hữu CFA`;
   const phone=(f.phone||'').trim();
   const body=[
 `Chào ${OF},`,
@@ -1779,25 +1813,30 @@ function emailText(j,f){
 `1. Vị trí này làm gì?
 ${j.sum}
 Một ngày làm việc thường gồm:
-${bl(j.d.slice(0,3))}
+${bl(j.d.slice(0,2))}
 Môi trường làm việc tiêu biểu: ${j.wp.slice(0,4).join('; ')}.
 Lộ trình thường gặp: ${j.up}. Thời gian ước tính để đạt vị trí: ${j.t}.`,
 `2. Vì sao hướng này phù hợp với ${O}?
-Với ${sv?'ngành':'lĩnh vực'} ${fn}, ${fit} ${timing}${(!sv&&cur)?` Hiện ${O} đang làm ${cur}, nên có thể tận dụng kinh nghiệm này làm bàn đạp.`:''} ${goal} Vị trí này thường đề cao: ${j.sk.slice(0,3).join(', ')}.`.replace(/ {2,}/g,' ').replace(/ \n/g,'\n'),
-`3. Hành trình CFA qua 3 cấp độ
-• Cấp độ 1 – Xây nền tảng: làm quen toàn bộ "ngôn ngữ" của ngành tài chính, gồm đạo đức nghề nghiệp, kinh tế, phân tích báo cáo tài chính, định giá cơ bản và quản lý danh mục. ${sv?`Với sinh viên, đây có thể là điểm cộng trên CV khi ứng tuyển thực tập và các vị trí đầu vào như ${j.vi}.`:`Với người đi làm, đây là bước hệ thống hóa kiến thức, giúp ${O} tự tin trao đổi chuyên môn và mở rộng sang các mảng tài chính khác.`}
-• Cấp độ 2 – Ứng dụng định giá: đi sâu vào định giá tài sản (cổ phiếu, trái phiếu, phái sinh, đầu tư thay thế) qua các tình huống thực tế. Gắn với vị trí ${j.vi}: ${j.cfa}
-• Cấp độ 3 – Quản lý danh mục và định hướng cấp cao: tập trung vào xây dựng chiến lược đầu tư và tư vấn tài sản cho khách hàng. Đây là cấp độ chuẩn bị cho các vai trò cấp cao như "${last}" trong lộ trình nghề nghiệp.`,
+Với ${sv?'ngành':'lĩnh vực'} ${fn}, ${fit} ${timing}${(!sv&&cur)?` Hiện ${O} đang làm ${cur}, nên có thể tận dụng kinh nghiệm này làm bàn đạp.`:''}`,
+goalBlock,
+`4. Hành trình CFA qua 3 cấp độ
+• Cấp độ 1 – Xây nền tảng: 10 chủ đề cốt lõi (đạo đức nghề nghiệp, kinh tế, phân tích báo cáo tài chính, cổ phiếu, trái phiếu, quản lý danh mục...). ${sv?`Đây có thể là điểm cộng trên CV khi ứng tuyển thực tập và các vị trí đầu vào như ${j.vi}.`:`Bước này hệ thống hóa kiến thức, giúp ${O} tự tin trao đổi chuyên môn và mở rộng sang các mảng tài chính khác.`}
+• Cấp độ 2 – Ứng dụng định giá: học sâu hơn 10 chủ đề trên, chuyển từ "biết" sang "áp dụng" qua tình huống thực tế. Gắn với ${j.vi}: ${j.cfa}
+• Cấp độ 3 – Tư duy nhà quản lý quỹ: phân bổ tài sản, xây dựng danh mục, quản trị rủi ro, kèm một mảng chuyên sâu để chọn (Quản lý danh mục, Thị trường tư nhân hoặc Quản lý tài sản cá nhân). Đây là cấp độ chuẩn bị cho các vai trò cấp cao như "${last}".`,
+`5. SAPP đồng hành cùng ${O}
+${bl(sapp.filter(Boolean))}`,
 `Nếu ${O} thấy hướng đi này phù hợp, ${S} rất sẵn lòng sắp xếp một buổi trao đổi ngắn để cùng ${O} xây lộ trình học CFA theo đúng thời gian và mục tiêu của ${O}. ${cap(O)} cứ phản hồi email này${phone?` hoặc nhắn Zalo ${phone}`:''} để ${S} hỗ trợ nhé.`,
-`Lưu ý: thời gian và lộ trình nêu trên mang tính tham khảo; điều kiện đăng ký thi theo quy định của CFA Institute tại thời điểm đăng ký.`,
+`Lưu ý: thời gian, lộ trình và kết quả nêu trên mang tính tham khảo; điều kiện, thời điểm đăng ký thi theo quy định của CFA Institute, còn lịch học và gói học theo chính sách của SAPP tại thời điểm tư vấn.`,
 `Trân trọng,\n${tv||'[Tên tư vấn]'}\nTư vấn tuyển sinh CFA – SAPP Academy${phone?'\nZalo/ĐT: '+phone:''}`
-  ].join('\n\n');
+  ].filter(Boolean).join('\n\n');
   return {subject,body};
 }
 function staffTab(j){
+  fixGoals();
   const sel=(f,o)=>`<select data-f="${f}">${o.map(([v,t])=>`<option value="${v}"${EF[f]===v?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
   const inp=(f,ph,extra='')=>`<input data-f="${f}" type="text" value="${esc(EF[f])}" placeholder="${esc(ph)}" ${extra}>`;
   const sv=EF.aud==='sv';
+  const goals=GOALS[EF.aud].map(([v,t])=>`<label class="gk"><input type="checkbox" data-goal="${v}"${EF.goals.includes(v)?' checked':''}><span>${esc(t)}</span></label>`).join('');
   return `<div class="blk"><h4>Sao chép nội dung vị trí</h4>
     <div class="cpbar" style="margin:0"><button class="cpb" data-cp="0">Tổng quan</button><button class="cpb" data-cp="1">Lịch làm việc</button><button class="cpb" data-cp="2">Lộ trình</button><button class="cpb" data-cp="3">Nơi làm việc</button><button class="cpb ghost" data-cp="all">Toàn bộ vị trí</button></div></div>
   <div class="blk" id="emailBlk"><h4>Tạo email tư vấn cho học viên</h4>
@@ -1810,18 +1849,17 @@ function staffTab(j){
       <label>Học viên là${sel('aud',OPT.aud)}</label>
       <label>${sv?'Ngành đang học':'Lĩnh vực đang làm'}${sel('major',OPT.major)}</label>
       ${EF.major==='khac'?`<label>Ghi rõ ngành / lĩnh vực${inp('majorTxt','VD: Du lịch – Khách sạn')}</label>`:`<span></span>`}
-      ${sv?`<label>Năm học${sel('year',OPT.year)}</label>`:`<label>Kinh nghiệm làm việc${sel('exp',OPT.exp)}</label>`}
-      ${sv?`<span></span>`:`<label>Vị trí hiện tại (không bắt buộc)${inp('cur','VD: kế toán tổng hợp')}</label>`}
-      <label class="wide">Mục tiêu của học viên${sel('goal',OPT.goal)}</label>
+      ${sv?`<label>Năm học${sel('year',OPT.year)}</label><label>Hình thức học quan tâm${sel('fmt',OPT.fmt)}</label>`:`<label>Kinh nghiệm làm việc${sel('exp',OPT.exp)}</label><label>Vị trí hiện tại (không bắt buộc)${inp('cur','VD: kế toán tổng hợp')}</label>`}
+      <fieldset class="wide goals"><legend>Mục tiêu của học viên (chọn tối đa 3)</legend><div class="gks">${goals}</div></fieldset>
     </div>
-    <div class="eout"><label>Tiêu đề<input id="emSub" type="text" readonly></label>
+    <div class="eout"><label>Tiêu đề email (có thể chỉnh sửa)<span class="sbj"><input id="emSub" type="text"><button type="button" class="cpb" data-cp="subj">⧉ Sao chép tiêu đề</button></span></label>
       <label>Nội dung email (có thể chỉnh sửa trước khi sao chép)<textarea id="emBody" rows="16"></textarea></label>
-      <div class="cpbar"><button class="cpb" data-cp="email">⧉ Sao chép email</button><button class="cpb ghost" data-cp="subj">Sao chép tiêu đề</button></div>
-      <p class="note">Email được soạn tự động từ nội dung vị trí và thông tin học viên. Đổi lựa chọn bên trên sẽ soạn lại email (phần chỉnh sửa tay sẽ mất). Hãy đọc lại trước khi gửi.</p></div>
+      <div class="cpbar"><button class="cpb" data-cp="email">⧉ Sao chép email (gồm tiêu đề)</button><button class="cpb ghost" data-cp="body">Chỉ sao chép nội dung</button></div>
+      <p class="note">Email được soạn tự động từ nội dung vị trí, thông tin học viên và nội dung brochure SAPP. Đổi lựa chọn bên trên sẽ soạn lại email (phần chỉnh sửa tay sẽ mất). Hãy đọc lại trước khi gửi.</p></div>
   </div>`;
 }
 function genEmail(){
-  if(!cur||!$('#emBody')) return; const r=emailText(cur,EF); $('#emSub').value=r.subject; $('#emBody').value=r.body;
+  if(!cur||!$('#emBody')) return; fixGoals(); const r=emailText(cur,EF); $('#emSub').value=r.subject; $('#emBody').value=r.body;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-cp]'); if(!b||!cur) return; const k=b.dataset.cp;
@@ -1830,10 +1868,15 @@ document.addEventListener('click',e=>{
   else if(k==='mail'){ curTab=4; renderModal(); }
   else if(k==='email') copyText('Tiêu đề: '+$('#emSub').value+'\n\n'+$('#emBody').value,'Đã sao chép email');
   else if(k==='subj') copyText($('#emSub').value,'Đã sao chép tiêu đề');
+  else if(k==='body') copyText($('#emBody').value,'Đã sao chép nội dung email');
   else copyText(jobText(cur,+k));
 });
 $('#mBody').addEventListener('input',e=>{ const f=e.target.dataset&&e.target.dataset.f; if(!f) return; EF[f]=e.target.value; saveEF(); genEmail(); });
-$('#mBody').addEventListener('change',e=>{ const f=e.target.dataset&&e.target.dataset.f; if(!f) return; EF[f]=e.target.value; saveEF(); if(f==='aud'||f==='major') renderModal(); else genEmail(); });
+$('#mBody').addEventListener('change',e=>{
+  const gk=e.target.dataset&&e.target.dataset.goal;
+  if(gk){ const on=e.target.checked, arr=EF.goals.filter(x=>x!==gk);
+    if(on){ if(arr.length>=3){ e.target.checked=false; toast('Chọn tối đa 3 mục tiêu'); return; } arr.push(gk); }
+    EF.goals=arr; saveEF(); genEmail(); return; } const f=e.target.dataset&&e.target.dataset.f; if(!f) return; EF[f]=e.target.value; saveEF(); if(f==='aud'||f==='major'){ if(f==='aud') EF.goals=[]; renderModal(); } else genEmail(); });
 applyStaffUI();
 
 const MT = ['Tổng quan','Lịch làm việc','Lộ trình','Nơi làm việc'];
