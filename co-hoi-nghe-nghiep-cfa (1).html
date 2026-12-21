@@ -384,7 +384,7 @@ html.anim.go .cue{animation:cueIn .6s ease 1.2s both}
 .ef input,.ef select,.eout input,.eout textarea{width:100%;font:inherit;font-size:14px;font-weight:500;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
 .ef input:focus,.ef select:focus,.eout textarea:focus{outline:none;border-color:var(--navy)}
 .goals{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px 12px;min-width:0}.goals legend{font-size:12.5px;font-weight:700;color:var(--navy);padding:0 6px}.gks{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.gk{display:flex!important;align-items:flex-start;gap:8px!important;font-weight:500!important;font-size:13.5px!important;color:var(--ink)!important;cursor:pointer;line-height:1.35}.gk input{width:auto!important;margin-top:2px;flex:0 0 auto}@media(max-width:700px){.gks{grid-template-columns:1fr}}
-.eout{display:grid;gap:10px}.sbj{display:flex;gap:8px;align-items:stretch}.sbj input{flex:1 1 auto}.sbj .cpb{white-space:nowrap;flex:0 0 auto}@media(max-width:560px){.sbj{flex-direction:column}}.eout textarea{line-height:1.55;resize:vertical;min-height:260px;font-size:13.5px}
+.eout{display:grid;gap:10px}.eout .note{font-size:12.5px;color:var(--muted);margin:0}.sbj{display:flex;gap:8px;align-items:stretch}.sbj input{flex:1 1 auto}.sbj .cpb{white-space:nowrap;flex:0 0 auto}@media(max-width:560px){.sbj{flex-direction:column}}.eout textarea{line-height:1.55;resize:vertical;min-height:260px;font-size:13.5px}
 @media(max-width:560px){.ef{grid-template-columns:1fr}}
 .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.open{display:flex}
@@ -401,6 +401,7 @@ html.anim.go .cue{animation:cueIn .6s ease 1.2s both}
 .media .cap b{display:block;font-size:22px;line-height:1.25}
 .media .cap span{font-size:13.5px;opacity:.85}
 .pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+@media (min-width:861px){.pane{max-height:calc(100dvh - 40px)}}
 .dlg>*{min-width:0}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px 0 24px;min-width:0}
 .mtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto}
