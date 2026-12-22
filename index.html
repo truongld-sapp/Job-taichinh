@@ -384,6 +384,7 @@ html.anim.go .cue{animation:cueIn .6s ease 1.2s both}
 .ef input,.ef select,.eout input,.eout textarea{width:100%;font:inherit;font-size:14px;font-weight:500;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
 .ef input:focus,.ef select:focus,.eout textarea:focus{outline:none;border-color:var(--navy)}
 .goals{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px 12px;min-width:0}.goals legend{font-size:12.5px;font-weight:700;color:var(--navy);padding:0 6px}.gks{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.gk{display:flex!important;align-items:flex-start;gap:8px!important;font-weight:500!important;font-size:13.5px!important;color:var(--ink)!important;cursor:pointer;line-height:1.35}.gk input{width:auto!important;margin-top:2px;flex:0 0 auto}@media(max-width:700px){.gks{grid-template-columns:1fr}}
+.bnb{display:grid;gap:10px;margin-bottom:14px;padding-top:4px}.bnb h4{margin:0}.bnc{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);background:#f3f5f2}.bnf{display:grid;gap:8px}.bnf label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--navy)}.bnf textarea{width:100%;font:inherit;font-size:13.5px;font-weight:500;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;resize:vertical;line-height:1.4}.bnf textarea:focus{outline:none;border-color:var(--navy)}
 .eout{display:grid;gap:10px}.eout .note{font-size:12.5px;color:var(--muted);margin:0}.sbj{display:flex;gap:8px;align-items:stretch}.sbj input{flex:1 1 auto}.sbj .cpb{white-space:nowrap;flex:0 0 auto}@media(max-width:560px){.sbj{flex-direction:column}}.eout textarea{line-height:1.55;resize:vertical;min-height:260px;font-size:13.5px}
 @media(max-width:560px){.ef{grid-template-columns:1fr}}
 .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
@@ -1832,8 +1833,81 @@ ${bl(sapp.filter(Boolean))}`,
   ].filter(Boolean).join('\n\n');
   return {subject,body};
 }
+/* --- Ảnh tiêu đề email --- */
+const BN={id:null,sk:'',jb:'',wp:''};
+const cutW=(s,n)=>{const w=s.trim().split(/\s+/);return w.length>n?w.slice(0,n).join(' ')+'…':s.trim();};
+function bnDefaults(j){
+  BN.id=j.id;
+  BN.sk=j.sk.slice(0,3).join('; ');
+  const nw=s=>s.trim().split(/\s+/).length, cut=(s,n)=>s.trim().split(/\s+/).slice(0,n).join(' ');
+  const dd=j.d.filter(x=>nw(x)<=10); BN.jb=(dd.length>=2?dd:j.d).slice(0,2).map(x=>cut(x,10)).join('; ');
+  const names=[...new Set(j.wp.map(x=>x.split(/\s+(?:tại|của)\s+/).pop().trim()).filter(x=>nw(x)<=5))];
+  BN.wp=(names.length?names:j.wp.map(x=>cut(x,5))).slice(0,4).map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join('; ');
+}
+function bnWrap(x,text,w){
+  const words=(text||'').trim().split(/\s+/).filter(Boolean), lines=[]; let cur='';
+  for(const wd of words){ const t=cur?cur+' '+wd:wd; if(x.measureText(t).width>w&&cur){ lines.push(cur); cur=wd; } else cur=t; }
+  if(cur) lines.push(cur); return lines;
+}
+function bnRR(x,px,py,w,h,r){ x.beginPath(); x.moveTo(px+r,py); x.arcTo(px+w,py,px+w,py+h,r); x.arcTo(px+w,py+h,px,py+h,r); x.arcTo(px,py+h,px,py,r); x.arcTo(px,py,px+w,py,r); x.closePath(); }
+function bnIcon(x,g,px,py){ /* khung 100x90, màu xanh SAPP */
+  x.save(); x.translate(px,py); x.fillStyle='#0d7a4f'; x.strokeStyle='#0d7a4f'; x.lineWidth=7; x.lineCap='round'; x.lineJoin='round';
+  if(g===1){ [[8,50,16,30],[34,36,16,44],[60,22,16,58]].forEach(b=>{bnRR(x,b[0],b[1],b[2],b[3],3);x.fill();}); x.beginPath(); x.moveTo(6,34); x.lineTo(40,14); x.lineTo(56,24); x.lineTo(90,2); x.stroke(); }
+  else if(g===2){ [[14,22,34],[44,8,46],[74,26,30]].forEach(b=>{ x.beginPath(); x.moveTo(b[0]+7,b[1]-8); x.lineTo(b[0]+7,b[1]+b[2]+10); x.lineWidth=4; x.stroke(); bnRR(x,b[0],b[1],14,b[2],3); x.fill(); }); }
+  else if(g===3){ bnRR(x,12,8,50,76,4); x.fill(); bnRR(x,62,34,28,50,4); x.fill(); x.fillStyle='#fff'; [[22,18],[40,18],[22,38],[40,38],[22,58],[40,58]].forEach(p=>x.fillRect(p[0],p[1],11,11)); }
+  else if(g===4){ bnRR(x,6,6,70,48,12); x.fill(); x.beginPath(); x.moveTo(24,52); x.lineTo(20,74); x.lineTo(44,54); x.fill(); bnRR(x,46,36,44,34,10); x.fillStyle='#37b57f'; x.fill(); }
+  else { x.beginPath(); x.moveTo(46,4); x.lineTo(84,18); x.lineTo(84,44); x.quadraticCurveTo(84,70,46,86); x.quadraticCurveTo(8,70,8,44); x.lineTo(8,18); x.closePath(); x.fill(); x.strokeStyle='#fff'; x.lineWidth=8; x.beginPath(); x.moveTo(28,44); x.lineTo(42,58); x.lineTo(66,32); x.stroke(); }
+  x.restore();
+}
+function drawBanner(j){
+  const FF='"Plus Jakarta Sans",Arial,sans-serif', W=1640, c=document.createElement('canvas'), x=c.getContext('2d');
+  const colX=[600,887,1263], colW=[232,310,330], LH=36;
+  x.font='500 27px '+FF; const cols=[BN.sk,BN.jb,BN.wp].map((t,i)=>bnWrap(x,t,colW[i]));
+  const title=(j.vi||'').replace(/\s*\(.*?\)/g,'').toUpperCase(); x.font='800 44px '+FF; const tl=bnWrap(x,title,360);
+  const rowH=Math.max(230,Math.max(...cols.map(a=>a.length))*LH+70,tl.length*52+135), top=84, H=top+rowH+44;
+  c.width=W; c.height=H;
+  x.fillStyle='#f3f5f2'; x.fillRect(0,0,W,H);
+  // tiêu đề cột
+  const heads=['Kỹ năng','Công việc','Nơi làm việc'];
+  heads.forEach((h,i)=>{ const hx=colX[i]; bnRR(x,hx,26,36,36,8); x.fillStyle='#0d7a4f'; x.fill(); x.strokeStyle='#fff'; x.lineWidth=3.5; x.lineCap='round'; x.beginPath();
+    if(i===0){ x.moveTo(hx+10,hx*0+52); x.lineTo(hx+26,36); x.moveTo(hx+10,36); x.lineTo(hx+26,52); }
+    else if(i===1){ x.strokeRect(hx+9,38,18,14); x.moveTo(hx+14,38); x.lineTo(hx+14,34); x.lineTo(hx+22,34); x.lineTo(hx+22,38); }
+    else { x.arc(hx+18,41,7,0,7); x.moveTo(hx+18,48); x.lineTo(hx+18,54); }
+    x.stroke(); x.fillStyle='#1b2620'; x.font='700 34px '+FF; x.textBaseline='middle'; x.fillText(h,hx+50,45); });
+  // thẻ
+  x.save(); x.shadowColor='rgba(20,40,30,.16)'; x.shadowBlur=22; x.shadowOffsetY=6; bnRR(x,38,top,W-76,rowH,26); x.fillStyle='#fff'; x.fill(); x.restore();
+  // huy hiệu số
+  const g0=x.createLinearGradient(0,top+30,0,top+110); g0.addColorStop(0,'#0f7f53'); g0.addColorStop(1,'#064a31');
+  bnRR(x,64,top+34,100,78,12); x.fillStyle=g0; x.fill(); x.fillStyle='#fff'; x.font='800 '+(j.id.length>3?40:50)+'px '+FF; x.textAlign='center'; x.textBaseline='middle'; x.fillText(j.id,114,top+74); x.textAlign='left';
+  bnIcon(x,j.g,72,top+128);
+  // tên vị trí + tag
+  x.fillStyle='#14201a'; x.font='800 44px '+FF; x.textBaseline='alphabetic'; tl.forEach((l,i)=>x.fillText(l,190,top+70+i*52));
+  const tag=('('+GROUPS[j.g-1].tag+')').toUpperCase(); x.font='700 25px '+FF; const tw=x.measureText(tag).width+44, ty=top+70+(tl.length-1)*52+26;
+  const gg=x.createLinearGradient(190,ty,190,ty+46); gg.addColorStop(0,'#f2dc9a'); gg.addColorStop(1,'#d9b25a'); bnRR(x,190,ty,tw,46,8); x.fillStyle=gg; x.fill(); x.fillStyle='#3a2c06'; x.textBaseline='middle'; x.fillText(tag,212,ty+24);
+  // đường kẻ + nội dung cột
+  x.strokeStyle='#d5dad6'; x.lineWidth=2.5; [563,848,1224].forEach(lx=>{ x.beginPath(); x.moveTo(lx,top+34); x.lineTo(lx,top+rowH-34); x.stroke(); });
+  x.fillStyle='#26302b'; x.font='500 27px '+FF; x.textBaseline='alphabetic';
+  cols.forEach((ls,i)=>ls.forEach((l,k)=>x.fillText(l,colX[i],top+60+k*LH)));
+  return c;
+}
+function renderBanner(){
+  const cv=$('#bnCv'); if(!cv||!cur) return; const s=drawBanner(cur); cv.width=s.width; cv.height=s.height; cv.getContext('2d').drawImage(s,0,0);
+}
+function bnBlob(){ return new Promise(r=>drawBanner(cur).toBlob(r,'image/png')); }
+async function bnAction(k){
+  try{
+    if(k==='bndl'){ const b=await bnBlob(), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='SAPP-anh-tieu-de-'+cur.id+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast('Đã tải ảnh PNG'); }
+    else if(k==='bnimg'){ const b=await bnBlob(); await navigator.clipboard.write([new ClipboardItem({'image/png':b})]); toast('Đã sao chép ảnh, hãy dán vào đầu email'); }
+    else if(k==='bnmail'){
+      const url=drawBanner(cur).toDataURL('image/png'), body=$('#emBody').value;
+      const html='<div><img src="'+url+'" alt="'+esc(cur.vi)+'" style="max-width:100%;height:auto"><br><br>'+esc(body).replace(/\n/g,'<br>')+'</div>';
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([body],{type:'text/plain'})})]); toast('Đã sao chép email kèm ảnh, hãy dán vào email');
+    }
+  }catch(err){ toast('Trình duyệt chưa cho sao chép ảnh, hãy dùng "Tải ảnh PNG" rồi chèn vào email'); }
+}
+
 function staffTab(j){
-  fixGoals();
+  fixGoals(); if(BN.id!==j.id) bnDefaults(j);
   const sel=(f,o)=>`<select data-f="${f}">${o.map(([v,t])=>`<option value="${v}"${EF[f]===v?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
   const inp=(f,ph,extra='')=>`<input data-f="${f}" type="text" value="${esc(EF[f])}" placeholder="${esc(ph)}" ${extra}>`;
   const sv=EF.aud==='sv';
@@ -1853,6 +1927,12 @@ function staffTab(j){
       ${sv?`<label>Năm học${sel('year',OPT.year)}</label><label>Hình thức học quan tâm${sel('fmt',OPT.fmt)}</label>`:`<label>Kinh nghiệm làm việc${sel('exp',OPT.exp)}</label><label>Vị trí hiện tại (không bắt buộc)${inp('cur','VD: kế toán tổng hợp')}</label>`}
       <fieldset class="wide goals"><legend>Mục tiêu của học viên (chọn tối đa 3)</legend><div class="gks">${goals}</div></fieldset>
     </div>
+    <div class="bnb"><h4>Ảnh tiêu đề đặt ở đầu email</h4>
+      <canvas id="bnCv" class="bnc" aria-label="Xem trước ảnh tiêu đề"></canvas>
+      <div class="bnf"><label>Kỹ năng (ngắn gọn)<textarea data-bn="sk" rows="2">${esc(BN.sk)}</textarea></label>
+      <label>Công việc (ngắn gọn)<textarea data-bn="jb" rows="3">${esc(BN.jb)}</textarea></label>
+      <label>Nơi làm việc (ngắn gọn)<textarea data-bn="wp" rows="3">${esc(BN.wp)}</textarea></label></div>
+      <div class="cpbar"><button class="cpb" data-cp="bnimg">⧉ Sao chép ảnh</button><button class="cpb ghost" data-cp="bndl">⤓ Tải ảnh PNG</button><button class="cpb ghost" data-cp="bnmail">✉ Sao chép email kèm ảnh</button></div></div>
     <div class="eout"><label>Tiêu đề email (có thể chỉnh sửa)<span class="sbj"><input id="emSub" type="text"><button type="button" class="cpb" data-cp="subj">⧉ Sao chép tiêu đề</button></span></label>
       <label>Nội dung email (có thể chỉnh sửa trước khi sao chép)<textarea id="emBody" rows="16"></textarea></label>
       <div class="cpbar"><button class="cpb" data-cp="email">⧉ Sao chép email (gồm tiêu đề)</button><button class="cpb ghost" data-cp="body">Chỉ sao chép nội dung</button></div>
@@ -1860,7 +1940,7 @@ function staffTab(j){
   </div>`;
 }
 function genEmail(){
-  if(!cur||!$('#emBody')) return; fixGoals(); const r=emailText(cur,EF); $('#emSub').value=r.subject; $('#emBody').value=r.body;
+  renderBanner(); if(!cur||!$('#emBody')) return; fixGoals(); const r=emailText(cur,EF); $('#emSub').value=r.subject; $('#emBody').value=r.body;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-cp]'); if(!b||!cur) return; const k=b.dataset.cp;
@@ -1870,9 +1950,10 @@ document.addEventListener('click',e=>{
   else if(k==='email') copyText('Tiêu đề: '+$('#emSub').value+'\n\n'+$('#emBody').value,'Đã sao chép email');
   else if(k==='subj') copyText($('#emSub').value,'Đã sao chép tiêu đề');
   else if(k==='body') copyText($('#emBody').value,'Đã sao chép nội dung email');
+  else if(k==='bnimg'||k==='bndl'||k==='bnmail') bnAction(k);
   else copyText(jobText(cur,+k));
 });
-$('#mBody').addEventListener('input',e=>{ const f=e.target.dataset&&e.target.dataset.f; if(!f) return; EF[f]=e.target.value; saveEF(); genEmail(); });
+$('#mBody').addEventListener('input',e=>{ const bk=e.target.dataset&&e.target.dataset.bn; if(bk){ BN[bk]=e.target.value; renderBanner(); return; } const f=e.target.dataset&&e.target.dataset.f; if(!f) return; EF[f]=e.target.value; saveEF(); genEmail(); });
 $('#mBody').addEventListener('change',e=>{
   const gk=e.target.dataset&&e.target.dataset.goal;
   if(gk){ const on=e.target.checked, arr=EF.goals.filter(x=>x!==gk);
