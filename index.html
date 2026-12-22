@@ -1739,6 +1739,24 @@ const OPT={
 function fixGoals(){ const ok=new Set(GOALS[EF.aud].map(x=>x[0])); EF.goals=(EF.goals||[]).filter(g=>ok.has(g)); if(!EF.goals.length) EF.goals=EF.aud==='sv'?['intern','cv']:['chuyen','thang']; }
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const given=n=>{const p=(n||'').trim().split(/\s+/); return p[p.length-1]||'';};
+/* --- Ánh xạ CFA theo vị trí (chọn lọc từ tài liệu 43+ cơ hội nghề nghiệp) --- */
+function cfaMap(j){
+  const G={
+    1:{a:'Cổ phiếu, Trái phiếu, Phái sinh, Đầu tư thay thế và Kinh tế',b:'Phân tích báo cáo tài chính và Định lượng để định giá',c:'Quản lý danh mục, nơi tư duy của nhà quản lý quỹ được rèn kỹ nhất',t:'các quỹ và công ty quản lý tài sản ngày càng coi trọng tư duy đầu tư bài bản và chuẩn mực đạo đức nghề nghiệp'},
+    2:{a:'Cổ phiếu, Kinh tế và Phân tích báo cáo tài chính',b:'định giá cổ phiếu, trái phiếu ở mức nâng cao',c:'xây chiến lược đầu tư và tư vấn cho khách hàng tổ chức',t:'khách hàng tổ chức ngày càng đòi hỏi khuyến nghị có cơ sở định lượng và minh bạch về đạo đức'},
+    3:{a:'Tài chính doanh nghiệp, Phân tích báo cáo tài chính và Kinh tế',b:'Corporate Issuers, định giá và Phái sinh để phòng ngừa rủi ro',c:'quản lý danh mục và quản trị rủi ro ở cấp chiến lược',t:'doanh nghiệp cần người hiểu cả vận hành lẫn thị trường vốn để huy động vốn và kiểm soát rủi ro'},
+    4:{a:'Tài chính doanh nghiệp (huy động vốn, M&A) và Đạo đức nghề nghiệp',b:'Phân tích báo cáo tài chính chuyên sâu, định giá cổ phiếu và Trái phiếu',c:'chiến lược đầu tư và thị trường vốn',t:'nhu cầu vốn và các thương vụ của doanh nghiệp kéo theo nhu cầu về người có nền tảng định giá vững'},
+    5:{a:'Kinh tế, Đạo đức nghề nghiệp và Định lượng',b:'phân tích thị trường và dữ liệu ở mức sâu hơn',c:'tư duy hệ thống về danh mục và rủi ro thị trường',t:'các tổ chức định hướng thị trường cần người hiểu cả lý thuyết lẫn thực tiễn đầu tư'}
+  }[j.g]||{};
+  const R=(re,o)=>re.test(j.en)?o:null;
+  const ov=R(/Risk/,{a:'Định lượng, Kinh tế, Phân tích báo cáo tài chính và Đạo đức',b:'các mô hình định lượng như rủi ro tín dụng, VaR',c:'Quản lý danh mục và quản trị rủi ro',t:'quản trị rủi ro (thị trường, tín dụng, an ninh mạng, ESG) ngày càng được các tổ chức chú trọng'})
+   ||R(/Treasurer/,{a:'Tài chính doanh nghiệp, Trái phiếu, Kinh tế (dòng tiền, thanh khoản, rủi ro lãi suất và tỷ giá)',b:'Phái sinh để phòng ngừa lãi suất, tỷ giá và Trái phiếu nâng cao',c:'quản lý tài sản – nợ (ALM) và danh mục đầu tư ngắn hạn',t:'biến động lãi suất, tỷ giá khiến quản lý ngân quỹ trở thành vai trò chiến lược'})
+   ||R(/Private Wealth/,{a:'Đạo đức nghề nghiệp, Kinh tế, Đầu tư và Quản lý danh mục',b:'phân tích sâu các sản phẩm đầu tư để tư vấn cho khách hàng',c:'Wealth Planning, tức lập kế hoạch tài chính theo khẩu vị rủi ro',t:'khi robo-advisor và AI phổ biến hơn, tư vấn viên được đánh giá ở khả năng cá nhân hóa và uy tín chuẩn quốc tế'})
+   ||R(/Equity|Analyst|Economist|Strategist/,{a:'Phân tích báo cáo tài chính, Đạo đức nghề nghiệp và Định lượng',b:'phân tích báo cáo nâng cao (ROE, ROA, EPS) và các mô hình định lượng',c:'xây dựng và điều chỉnh danh mục để cân bằng lợi nhuận với rủi ro',t:'phân tích dữ liệu và định giá vẫn là nhóm kỹ năng được tìm kiếm nhiều ở khối đầu tư'})
+   ||R(/Sales|Trader|Relationship/,{a:'Quản lý danh mục, Phân tích báo cáo tài chính, Cổ phiếu và Đạo đức nghề nghiệp',b:'định giá cổ phiếu, trái phiếu, phân tích diễn biến thị trường',c:'tư duy quản lý tài sản và tối ưu danh mục cho khách hàng',t:'niềm tin của khách hàng, dựa trên chuyên môn và đạo đức nghề nghiệp, là lợi thế cạnh tranh lâu dài'})
+   ||R(/M&A|Capital Markets/,{a:'Tài chính doanh nghiệp, Đạo đức nghề nghiệp và Đầu tư thay thế',b:'phân tích báo cáo tài chính, Trái phiếu và định giá cổ phiếu nâng cao',c:'chiến lược cổ phiếu, trái phiếu cho các thương vụ như IPO, phát hành',t:'nền tảng định giá và hiểu thị trường vốn giúp hồ sơ nổi bật trong các vòng tuyển dụng cạnh tranh'});
+  return Object.assign({a:'',b:'',c:'',t:''},G,ov||{});
+}
 function emailText(j,f){
   const sv=f.aud==='sv', tv=(f.tv||'').trim();
   const S = f.self==='ten' ? (given(tv)||'mình') : {chi:'chị',anh:'anh',em:'em'}[f.self];
@@ -1747,6 +1765,7 @@ function emailText(j,f){
   const OF = f.other==='ten' ? (nm||'bạn') : O+(nm?' '+nm:'');
   const fn = f.major==='khac' ? ((f.majorTxt||'').trim()||'hiện tại') : OPT.major.find(x=>x[0]===f.major)[1];
   const last=j.up.split('→').pop().trim();
+  const cm=cfaMap(j);
   const wp3=j.wp.slice(0,3).join(', ');
   const fit={
     tcnh:`kiến thức nền đang có giúp ${O} nắm nhanh các khái niệm cốt lõi; CFA sẽ hệ thống hóa và nâng kiến thức đó lên chuẩn quốc tế.`,
@@ -1780,10 +1799,10 @@ function emailText(j,f){
     abroad:`Môi trường quốc tế: CFA là "ngôn ngữ chuyên môn" chung ở hơn 190 quốc gia; giai đoạn Foundation giúp ${O} trau dồi từ vựng chuyên ngành tiếng Anh trước khi vào Level I.`,
     sau:`Học bài bản, hiểu sâu: CFA nối kiến thức trong trường với thực tế (đọc báo cáo tài chính, định giá, xây danh mục); SAPP dạy theo Case-Based Method với 7 case study mỗi cấp độ.`,
     pass:`Thi đậu hiệu quả: SAPP có lộ trình cá nhân hóa, Foundation trước Level I, 70 giờ coaching và 4 mock exam mỗi cấp độ; tỉ lệ đậu của học viên SAPP cao hơn mặt bằng chung 15–20% (số liệu SAPP công bố, kết quả mỗi người có thể khác).`,
-    chuyen:`Chuyển ngành sang tài chính: ${O} không cần bắt đầu lại từ số 0; CFA là nền tảng Tài chính – Đầu tư được thị trường công nhận để sang vị trí phân tích, đầu tư hay quản trị rủi ro, và nhiều mô tả công việc ưu tiên ứng viên có CFA hoặc CFA Candidate. Một học viên SAPP trái ngành (Quản trị khách sạn) đã đỗ Level I sau khoảng 700 giờ học trong 9 tháng (chia sẻ cá nhân).`,
+    chuyen:`Chuyển ngành sang tài chính: ${O} không cần bắt đầu lại từ số 0; CFA là nền tảng Tài chính – Đầu tư được thị trường công nhận để sang vị trí phân tích, đầu tư hay quản trị rủi ro, và nhiều mô tả công việc ưu tiên ứng viên có CFA hoặc CFA Candidate.`,
     thang:`Thăng tiến, nâng tầm chuyên môn: CFA bổ sung tư duy phân tích đầu tư và quản trị rủi ro để ${O} đảm nhận vai trò chiến lược hơn, như "${last}". Giảng viên SAPP đều là CFA Charterholder, CFO/CEO hoặc quản lý cấp cao nên nội dung gắn sát thực tế.`,
     qte:`Môi trường quốc tế: chứng chỉ được công nhận ở hơn 190 quốc gia, Big 4 và các định chế tài chính quốc tế đang tuyển nhân sự có CFA. Học liệu song ngữ và giảng viên diễn giải thuật ngữ bằng tiếng Việt giúp ${O} bớt rào cản ngôn ngữ.`,
-    chu:`Quản lý, chủ doanh nghiệp: CFA cho ${O} khung tư duy để đọc báo cáo tài chính, định giá và kiểm chứng dòng tiền khi ra quyết định; một chủ doanh nghiệp SME là học viên SAPP cũng chia sẻ họ ước gì có nền tảng này sớm hơn.`,
+    chu:`Quản lý, chủ doanh nghiệp: CFA cho ${O} khung tư duy để đọc báo cáo tài chính, định giá và kiểm chứng dòng tiền khi ra quyết định.`,
     dautu:`Đầu tư, quản lý tài sản bài bản: các môn Đầu tư cổ phiếu, Trái phiếu, Phái sinh, Đầu tư thay thế và Quản lý danh mục cho ${O} khung phân tích rõ ràng để ra quyết định thay vì theo cảm tính.`,
     bao:`Giữ vị thế dài hạn: theo báo cáo quý 1/2026 của Trung tâm Dịch vụ việc làm TP.HCM mà SAPP trích dẫn, rất ít vị trí tuyển dụng nhận ứng viên trên 35 tuổi. Năng lực được công nhận quốc tế và tư duy phân tích mà AI khó thay thế giúp ${O} giảm phụ thuộc vào thâm niên.`,
     balance:`Vừa đi làm vừa học: SAPP học theo Blended Learning (lớp trực tiếp kết hợp video trên LMS Pro, bận vẫn xem lại được), có bảo lưu và giải đáp thắc mắc trong vòng 4 giờ làm việc.`,
@@ -1802,8 +1821,8 @@ function emailText(j,f){
     fmtTxt,
     `Có Foundation trước Level I, 7 case study và 4 mock exam mỗi cấp độ; các gói 1, 2 hoặc 3 cấp độ để ${O} chọn theo kế hoạch của mình.`
   ] : [
-    `Lớp trực tiếp tại SAPP (TP.HCM, Hà Nội) 144 giờ, giảng viên đều là CFA Charterholder, CFO/CEO hoặc quản lý cấp cao; kết hợp video trên LMS Pro để vừa đi làm vừa học.`,
-    `Foundation 40 giờ trước Level I (có củng cố tiếng Anh chuyên ngành), học liệu song ngữ; mỗi cấp độ có 7 case study, 4 mock exam, 70 giờ coaching, 40 giờ online revision và bảo lưu khi công việc biến động.`
+    `Lớp trực tiếp tại SAPP (TP.HCM, Hà Nội) 144 giờ với giảng viên là CFA Charterholder, CFO/CEO; kết hợp video LMS Pro để vừa đi làm vừa học.`,
+    `Foundation 40 giờ trước Level I, học liệu song ngữ; mỗi cấp độ có 7 case study, 4 mock exam, 70 giờ coaching và được bảo lưu khi công việc biến động.`
   ];
   const intro = f.self==='ten' ? `${S} là tư vấn tuyển sinh chương trình CFA tại SAPP Academy.` : `${cap(S)} là ${tv||'[Tên tư vấn]'}, tư vấn tuyển sinh chương trình CFA tại SAPP Academy.`;
   const ctx = sv ? `khi ${O} đang học ngành ${fn}` : `khi ${O} đang làm việc trong lĩnh vực ${fn}`;
@@ -1816,15 +1835,15 @@ function emailText(j,f){
 ${j.sum}
 Một ngày làm việc thường gồm:
 ${bl(j.d.slice(0,2))}
-Môi trường làm việc tiêu biểu: ${j.wp.slice(0,4).join('; ')}.
+Môi trường làm việc tiêu biểu: ${j.wp.slice(0,3).join('; ')}.
 Lộ trình thường gặp: ${j.up}. Thời gian ước tính để đạt vị trí: ${j.t}.`,
 `2. Vì sao hướng này phù hợp với ${O}?
-Với ${sv?'ngành':'lĩnh vực'} ${fn}, ${fit} ${timing}${(!sv&&cur)?` Hiện ${O} đang làm ${cur}, nên có thể tận dụng kinh nghiệm này làm bàn đạp.`:''}`,
+Với ${sv?'ngành':'lĩnh vực'} ${fn}, ${fit} ${timing}${(!sv&&cur)?` Hiện ${O} đang làm ${cur}, nên có thể tận dụng kinh nghiệm này làm bàn đạp.`:''}${cm.t?` Về xu hướng, ${cm.t}.`:''}`,
 goalBlock,
 `4. Hành trình CFA qua 3 cấp độ
-• Cấp độ 1 – Xây nền tảng: 10 chủ đề cốt lõi (đạo đức nghề nghiệp, kinh tế, phân tích báo cáo tài chính, cổ phiếu, trái phiếu, quản lý danh mục...). ${sv?`Đây có thể là điểm cộng trên CV khi ứng tuyển thực tập và các vị trí đầu vào như ${j.vi}.`:`Bước này hệ thống hóa kiến thức, giúp ${O} tự tin trao đổi chuyên môn và mở rộng sang các mảng tài chính khác.`}
-• Cấp độ 2 – Ứng dụng định giá: học sâu hơn 10 chủ đề trên, chuyển từ "biết" sang "áp dụng" qua tình huống thực tế. Gắn với ${j.vi}: ${j.cfa}
-• Cấp độ 3 – Tư duy nhà quản lý quỹ: phân bổ tài sản, xây dựng danh mục, quản trị rủi ro, kèm một mảng chuyên sâu để chọn (Quản lý danh mục, Thị trường tư nhân hoặc Quản lý tài sản cá nhân). Đây là cấp độ chuẩn bị cho các vai trò cấp cao như "${last}".`,
+• Cấp độ 1 – Xây nền tảng: 10 chủ đề cốt lõi, ${sv?'là điểm cộng trên CV khi ứng tuyển thực tập':'giúp hệ thống hóa kiến thức và tự tin trao đổi chuyên môn'}. Với vị trí này, đáng chú ý là ${cm.a}.
+• Cấp độ 2 – Ứng dụng định giá: học sâu hơn 10 chủ đề trên, từ "biết" sang "áp dụng". ${j.cfa} Nên tập trung vào ${cm.b}.
+• Cấp độ 3 – Tư duy nhà quản lý quỹ: phân bổ tài sản, xây danh mục, quản trị rủi ro, kèm 1 mảng chuyên sâu tự chọn (Quản lý danh mục, Thị trường tư nhân hoặc Quản lý tài sản cá nhân). Với vị trí này, cấp độ đáng giá ở ${cm.c}, và chuẩn bị cho vai trò như "${last}".`,
 `5. SAPP đồng hành cùng ${O}
 ${bl(sapp.filter(Boolean))}`,
 `Nếu ${O} thấy hướng đi này phù hợp, ${S} rất sẵn lòng sắp xếp một buổi trao đổi ngắn để cùng ${O} xây lộ trình học CFA theo đúng thời gian và mục tiêu của ${O}. ${cap(O)} cứ phản hồi email này${phone?` hoặc nhắn Zalo ${phone}`:''} để ${S} hỗ trợ nhé.`,
