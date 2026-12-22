@@ -761,10 +761,12 @@ const AIService = (() => {
       if (!res.ok) {
         if (config.proxyUrl) {
           const st = json && json.error && json.error.status || '';
+          const dt = json && json.error && (json.error.detail || json.error.message) || '';
+          const wrap = e => { if (dt) e.message += ' [Chi tiết: ' + dt + ']'; return e; };
           if (res.status === 403) throw new AIError('HTTP', 'Máy chủ AI chung không cho phép trang này truy cập (sai ALLOWED_ORIGIN). Hãy báo quản trị web.', st);
-          if (res.status === 429 || st === 'RESOURCE_EXHAUSTED') throw err('QUOTA', st);
-          if (res.status === 404) throw err('MODEL', st);
-          throw err('SERVER', st);
+          if (res.status === 429 || st === 'RESOURCE_EXHAUSTED') throw wrap(err('QUOTA', st));
+          if (res.status === 404) throw wrap(err('MODEL', st));
+          throw wrap(err('SERVER', st));
         }
         throw P.mapHttpError(res.status, json);
       }
