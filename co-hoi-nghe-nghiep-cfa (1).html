@@ -657,7 +657,7 @@ const AIService = (() => {
     proxyUrl: 'https://sapp-ai.dtruongle1108.workers.dev',          // ← DÁN ĐỊA CHỈ WORKER vào đây, ví dụ 'https://sapp-ai.ten-ban.workers.dev'. Để trống = mỗi nhân sự tự nhập key
     timeoutMs: 100000,
     keyStore: 'sapp_ai_key_v1',
-    modelStore: 'sapp_ai_model_v1'
+    modelStore: 'sapp_ai_model_v2'
   };
 
   /* ---------- Lỗi có mã + thông báo tiếng Việt ---------- */
@@ -697,10 +697,10 @@ const AIService = (() => {
       label: 'Google Gemini',
       keyHelp: 'Lấy key miễn phí tại aistudio.google.com/apikey',
       models: [
-        ['gemini-3.8-flash',      'Gemini 3.8 Flash (nhanh, cân bằng — khuyên dùng)'],
-        ['gemini-3.6-flash',      'Gemini 3.6 Flash (dự phòng)'],
-        ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite (rất nhanh, nhẹ)'],
-        ['gemini-3.1-pro-preview','Gemini 3.1 Pro (chất lượng cao, chậm hơn, bản preview)']
+        ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite (nhanh, nhẹ — mặc định)'],
+        ['gemini-3.8-flash',      'Gemini 3.8 Flash (chất lượng cao hơn, chậm hơn)'],
+        ['gemini-3.6-flash',      'Gemini 3.6 Flash'],
+        ['gemini-3.1-pro-preview','Gemini 3.1 Pro (bản preview, chậm nhất)']
       ],
       buildRequest({ model, system, user, key }) {
         return {
@@ -764,7 +764,7 @@ const AIService = (() => {
           const dt = json && json.error && (json.error.detail || json.error.message) || '';
           const wrap = e => { if (dt) e.message += ' [Chi tiết: ' + dt + ']'; return e; };
           if (res.status === 403) throw new AIError('HTTP', 'Máy chủ AI chung không cho phép trang này truy cập. Hãy đặt ALLOWED_ORIGIN trên Cloudflare đúng bằng: ' + (json && json.error && json.error.origin || location.origin), st);
-          if (res.status === 429 || st === 'RESOURCE_EXHAUSTED') throw wrap(err('QUOTA', st));
+          if (res.status === 429 || st === 'RESOURCE_EXHAUSTED') { const e = err('QUOTA', st); e.message = 'Máy chủ AI chung đang hết lượt dùng (nhiều người dùng cùng lúc hoặc hết hạn mức trong ngày). Hãy đợi khoảng 1 phút rồi bấm Tạo lại; nếu cứ lặp lại, báo quản trị web nâng hạn mức.'; throw e; }
           if (res.status === 404) throw wrap(err('MODEL', st));
           if (res.status === 504) throw wrap(err('TIMEOUT', st));
           throw wrap(err('SERVER', st));
